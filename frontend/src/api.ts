@@ -1,6 +1,12 @@
 import type { Colaborador, ItemFolha, NovoColaborador } from './types';
 
-const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api/folha').replace(/\/$/, '');
+const viteEnvUrl =
+  typeof globalThis !== 'undefined' &&
+  typeof (globalThis as { __VITE_API_URL__?: string }).__VITE_API_URL__ === 'string'
+    ? (globalThis as { __VITE_API_URL__?: string }).__VITE_API_URL__
+    : undefined;
+
+const BASE_URL = (viteEnvUrl || 'http://localhost:8080/api/folha').replace(/\/$/, '');
 
 export class ApiError extends Error { 
   constructor(message: string, readonly status?: number) { 
@@ -35,7 +41,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
-// Criado diretamente aqui para não depender do types.ts
 type ResumoFolhaSeguro = { quantidadeColaboradores: number; valorTotalFolha: number };
 
 export const api = {
@@ -43,7 +48,6 @@ export const api = {
   detalhada: (periodo: string) => request<ItemFolha[]>(`/detalhada?periodo=${encodeURIComponent(periodo)}`),
   resumo: (periodo: string) => request<ResumoFolhaSeguro>(`/resumo?periodo=${encodeURIComponent(periodo)}`),
   cadastrar: (data: NovoColaborador) => request<Colaborador>('/colaboradores', { method: 'POST', body: JSON.stringify(data) }),
-  
   atualizar: (matricula: string, data: NovoColaborador) => request<Colaborador>(`/colaboradores/${matricula}`, { method: 'PUT', body: JSON.stringify(data) }),
   excluir: (matricula: string) => request<void>(`/colaboradores/${matricula}`, { method: 'DELETE' }),
 };
