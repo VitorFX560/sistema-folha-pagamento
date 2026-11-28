@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
@@ -71,6 +72,7 @@ describe('Integracao e componentes React (App + Dashboard + Colaboradores + Moda
 
     expect(await screen.findByText(/Sua folha começa aqui/i)).toBeInTheDocument();
     unmount();
+    jest.restoreAllMocks();
 
     const resumoErr = jest
       .spyOn(api, 'resumo')
@@ -321,6 +323,7 @@ describe('Integracao e componentes React (App + Dashboard + Colaboradores + Moda
     fireEvent.click(screen.getByRole('button', { name: /Atualizar/i }));
     await waitFor(() => expect(resumoSpy).toHaveBeenCalledTimes(3));
     unmount();
+    jest.restoreAllMocks();
 
     // Estado de erro e vazio na tela Folha
     jest

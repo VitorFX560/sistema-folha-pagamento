@@ -1,10 +1,11 @@
 ## 6.4 Testes de Integração
 
 **Responsável:** Júlia  
-**Ambiente:** Spring Boot (`http://localhost:8080`), Banco H2 em memória, MockMvc (JUnit 5) e Frontend React (Jest + React Testing Library)
+**Ambiente:** Spring Boot (`MockMvc` + Banco H2 em memória + JUnit 5) e Frontend React (Jest + React Testing Library)
 
-| Cenário testado | Resultado esperado | Resultado obtido | Situação final |
+| Pilar da Issue #23 | Cenário testado | Resultado obtido | Situação final |
 | :--- | :--- | :--- | :--- |
-| **TI-01:** Carregar contexto da aplicação Spring Boot e conectar ao banco H2 | O contexto sobe sem erros de configuração ou injeção de dependência | Contexto Spring Boot inicializado e tabelas geradas em memória no H2 sem falhas (`BUILD SUCCESS` em `FolhaPagamentoIntegrationTest`) | Aprovado |
-| **TI-02:** Enviar requisições HTTP (`POST`, `GET`, `PUT`, `DELETE`) para endpoints da API e validar persistência, cálculo polimórfico e relatórios no H2 | A API responde com o status HTTP esperado e persiste/consulta no H2 sem erro 500 | Status `200`/`204` retornados, CRUD persistido para os 3 tipos de colaboradores, histórico sem duplicidade e resumo consolidado validado (`Tests run: 1, Failures: 0`) | Aprovado |
-| **TI-03:** Validar integração entre componentes React (`App.tsx`, formulário dinâmico, listagem e relatórios) com Jest e React Testing Library | Componentes navegam entre rotas, submetem cadastro e atualizam tabelas e cards de resumo | Fluxo de cadastro comissionado, redirecionamento para listagem e consolidação na tela de relatórios aprovados (`Test Suites: 2 passed, 2 total`) | Aprovado |
+| **Persistência** | Subida do contexto Spring Boot com H2 em memória e CRUD completo (`POST`, `GET`, `PUT`, `DELETE`) em `/api/folha/colaboradores` | Contexto inicializado sem erros; registros persistidos, atualizados e removidos no H2 com status HTTP `200`/`204` (`FolhaPagamentoIntegrationTest`) | Aprovado |
+| **Fluxos de Negócio** | Cálculo polimórfico dos 3 tipos de colaborador e processamento idempotente da folha (`/detalhada?periodo=...`) sem duplicação de histórico | Cálculos validados ponta a ponta e histórico gravado uma única vez por período de referência | Aprovado |
+| **Relatórios** | Emissão do relatório detalhado (`/detalhada`) e do resumo consolidado (`/resumo`) integrados ao banco H2 | Quantidade de colaboradores e valor total da folha consistentes com os registros persistidos | Aprovado |
+| **Integração entre componentes** | Navegação e fluxos integrados em `App.tsx` (`Dashboard`, `Colaboradores`, `DetailsModal`, `Cadastro`, `Folha` e `Relatórios`) via `App.integration.test.tsx` | Cadastro dinâmico, validações, busca/filtro, edição, exclusão, troca de período, estados vazio/erro e relatórios aprovados (`17/17` testes no Jest, `0` erros no `tsc -b`) | Aprovado |
