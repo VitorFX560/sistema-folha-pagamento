@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1795900874740" clover="3.2.0">
-  <project timestamp="1795900874740" name="All files">
+<coverage generated="1795902588744" clover="3.2.0">
+  <project timestamp="1795902588744" name="All files">
     <metrics statements="174" coveredstatements="173" conditionals="330" coveredconditionals="305" methods="116" coveredmethods="110" elements="620" coveredelements="588" complexity="0" loc="174" ncloc="174" packages="1" files="2" classes="2"/>
     <file name="App.tsx" path="C:\Users\julia.goncalves\Desktop\trabalho folha de pagamento\sistema-folha-pagamento\frontend\src\App.tsx">
       <metrics statements="147" coveredstatements="146" conditionals="304" coveredconditionals="279" methods="107" coveredmethods="101"/>

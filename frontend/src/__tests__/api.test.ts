@@ -2,21 +2,21 @@ import { ApiError, api } from "../api";
 import type { NovoColaborador } from "../types";
 
 describe("Camada de API do frontend (src/api.ts)", () => {
-  const originalFetch = global.fetch;
+  const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
   afterAll(() => {
-    global.fetch = originalFetch;
+    globalThis.fetch = originalFetch;
   });
 
   test("deve buscar lista de colaboradores com sucesso", async () => {
     const mockLista = [
-      { matricula: "1", nome: "Ana", salarioBase: 3000, tipo_colaborador: "PADRAO" as const },
+      { matricula: 1, nome: "Ana", salarioBase: 3000, tipo_colaborador: "PADRAO" as const },
     ];
-    global.fetch = jest.fn().mockResolvedValue({
+    globalThis.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 200,
       json: jest.fn().mockResolvedValue(mockLista),
@@ -24,21 +24,20 @@ describe("Camada de API do frontend (src/api.ts)", () => {
 
     const resultado = await api.colaboradores();
     expect(resultado).toEqual(mockLista);
-    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
 
   test("deve cadastrar colaborador enviando POST com JSON", async () => {
     const novo: NovoColaborador = {
-      matricula: "2",
       nome: "Bruno",
       salarioBase: 2500,
       tipo_colaborador: "COMISSIONADO",
       valorVendas: 5000,
       percentualComissao: 10,
     };
-    const criado = { ...novo };
+    const criado = { matricula: 2, ...novo };
 
-    global.fetch = jest.fn().mockResolvedValue({
+    globalThis.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 201,
       json: jest.fn().mockResolvedValue(criado),
@@ -50,28 +49,28 @@ describe("Camada de API do frontend (src/api.ts)", () => {
 
   test("deve atualizar colaborador enviando PUT com matricula e JSON", async () => {
     const atualizado: NovoColaborador = {
-      matricula: "2",
       nome: "Bruno Silva",
       salarioBase: 2800,
       tipo_colaborador: "PADRAO",
     };
+    const resposta = { matricula: 2, ...atualizado };
 
-    global.fetch = jest.fn().mockResolvedValue({
+    globalThis.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 200,
-      json: jest.fn().mockResolvedValue(atualizado),
+      json: jest.fn().mockResolvedValue(resposta),
     } as unknown as Response);
 
     const resultado = await api.atualizar("2", atualizado);
-    expect(resultado).toEqual(atualizado);
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(resultado).toEqual(resposta);
+    expect(globalThis.fetch).toHaveBeenCalledWith(
       "http://localhost:8080/api/folha/colaboradores/2",
       expect.objectContaining({ method: "PUT", body: JSON.stringify(atualizado) })
     );
   });
 
   test("deve excluir colaborador sem exigir corpo JSON no retorno", async () => {
-    global.fetch = jest.fn().mockResolvedValue({
+    globalThis.fetch = jest.fn().mockResolvedValue({
       ok: true,
       status: 204,
       json: jest.fn().mockRejectedValue(new Error("sem corpo")),
@@ -81,7 +80,7 @@ describe("Camada de API do frontend (src/api.ts)", () => {
   });
 
   test("deve lancar ApiError com mensagem do servidor quando resposta nao for ok", async () => {
-    global.fetch = jest.fn().mockResolvedValue({
+    globalThis.fetch = jest.fn().mockResolvedValue({
       ok: false,
       status: 400,
       json: jest.fn().mockResolvedValue({ message: "Matrícula inválida" }),
@@ -92,7 +91,7 @@ describe("Camada de API do frontend (src/api.ts)", () => {
   });
 
   test("deve manter mensagem padrao quando erro JSON nao contiver campo message", async () => {
-    global.fetch = jest.fn().mockResolvedValue({
+    globalThis.fetch = jest.fn().mockResolvedValue({
       ok: false,
       status: 422,
       json: jest.fn().mockResolvedValue({ erro: "Dados incorretos" }),
@@ -104,7 +103,7 @@ describe("Camada de API do frontend (src/api.ts)", () => {
   });
 
   test("deve lancar mensagem padrao quando erro HTTP nao tiver JSON", async () => {
-    global.fetch = jest.fn().mockResolvedValue({
+    globalThis.fetch = jest.fn().mockResolvedValue({
       ok: false,
       status: 500,
       json: jest.fn().mockRejectedValue(new Error("invalid json")),
@@ -118,7 +117,7 @@ describe("Camada de API do frontend (src/api.ts)", () => {
   test("deve abortar e lancar ApiError quando a requisicao exceder o tempo limite", async () => {
     jest.useFakeTimers();
     try {
-      global.fetch = jest.fn((_url: string, init?: RequestInit) =>
+      globalThis.fetch = jest.fn((_url: string, init?: RequestInit) =>
         new Promise((_resolve, reject) => {
           init?.signal?.addEventListener("abort", () => {
             reject(new DOMException("Aborted", "AbortError"));
@@ -137,7 +136,7 @@ describe("Camada de API do frontend (src/api.ts)", () => {
   });
 
   test("deve lancar mensagem amigavel quando fetch falhar por conexao", async () => {
-    global.fetch = jest.fn().mockRejectedValue(new Error("Network down"));
+    globalThis.fetch = jest.fn().mockRejectedValue(new Error("Network down"));
 
     await expect(api.detalhada("2026-11")).rejects.toThrow(
       "Não foi possível conectar à API. Confirme se o backend está ativo em localhost:8080 e se o CORS permite localhost:5173."
@@ -149,16 +148,15 @@ describe("Camada de API do frontend (src/api.ts)", () => {
     g.__VITE_API_URL__ = "http://localhost:9090/api/folha/";
     try {
       jest.resetModules();
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { api: customApi } = require("../api");
-      global.fetch = jest.fn().mockResolvedValue({
+      const { api: customApi } = await import("../api");
+      globalThis.fetch = jest.fn().mockResolvedValue({
         ok: true,
         status: 200,
         json: jest.fn().mockResolvedValue([]),
       } as unknown as Response);
 
       await customApi.colaboradores();
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(globalThis.fetch).toHaveBeenCalledWith(
         "http://localhost:9090/api/folha/colaboradores",
         expect.any(Object)
       );

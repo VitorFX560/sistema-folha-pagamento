@@ -1,10 +1,20 @@
 ## 6.3 Testes Unitários
 
 **Responsável:** Júlia  
-**Ambiente:** Java 19 (JUnit 5 + Mockito) / Frontend React + TypeScript (Jest)
+**Ferramentas:** JUnit 5, Mockito e JaCoCo (Backend Spring Boot) | Jest e React Testing Library (Frontend React)
 
-| Cenário testado | Resultado esperado | Resultado obtido | Situação final |
-| :--- | :--- | :--- | :--- |
-| **TU-01:** Calcular salário final de ColaboradorPadrao, ColaboradorComissionado e ColaboradorProducao | Retorna `salarioBase` no padrão e soma comissão/produtividade com escala 2 nos demais | `BUILD SUCCESS` na execução do `FolhaPagamentoUnitTest` com JUnit 5 | Aprovado |
-| **TU-02:** Validar operações do `FolhaPagamentoService` e controle de duplicação da folha por período | Delega ao repositório, grava histórico quando vazio e não duplica quando já existe | `BUILD SUCCESS` na execução com Mockito (`@Mock` / `@InjectMocks`) | Aprovado |
-| **TU-03:** Validar camada de API do frontend (`src/api.ts`) em cenários de sucesso, `204 No Content`, erro HTTP com/sem JSON e falha de rede | Retorna dados/vazio no sucesso e lança `ApiError` com mensagem adequada nos erros | 6/6 testes aprovados (`Test Suites: 1 passed, 1 total`) no Jest | Aprovado |
+### Cobertura Obtida (Meta: mínimo 80%, priorizando 100%)
+
+| Camada / Arquivo | Cobertura de Linhas | Outras Métricas | Situação |
+| :--- | :---: | :--- | :--- |
+| **Backend — Classes de negócio, DTOs, Service e Controller** (`Colaborador*`, `FolhaPagamentoService`, `FolhaPagamentoController`, `RelatorioFolhaIndividual`, `RelatorioResumoFolha`) | **100%** (`90/90`) | **100%** instruções | Aprovado |
+| **Backend — Total (JaCoCo)** *(inclui `DemoApplication.main`)* | **97,85%** (`91/93`) | **98,40%** instruções (`10/10` testes passando) | Aprovado |
+| **Frontend — Camada de API (`src/api.ts`)** | **100%** | **100%** statements, branches e funções | Aprovado |
+| **Frontend — Componentes React (`src/App.tsx`)** | **99,31%** | **96,41%** statements, **91,77%** branches, **94,39%** funções | Aprovado |
+| **Frontend — Total (Jest)** | **99,42%** | **96,81%** statements (`17/17` testes passando) | Aprovado |
+
+### Cenários Validados
+* Cálculo polimórfico de salário final para `ColaboradorPadrao`, `ColaboradorComissionado` e `ColaboradorProducao`.
+* Regras de `FolhaPagamentoService` isoladas com Mockito (CRUD, idempotência do histórico por período e resumo consolidado) e DTOs de relatório.
+* Camada HTTP do frontend (`src/api.ts`) cobrindo `GET`, `POST`, `PUT`, `DELETE` (`204 No Content`), tratamento de `ApiError`, timeout (`AbortError`), falha de rede e URL customizada.
+* Comandos executados: `.\mvnw.cmd test` (relatório em `target/site/jacoco/index.html`) e `npx jest --coverage` (em `frontend/`).

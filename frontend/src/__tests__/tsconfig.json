@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.app.json",
+  "compilerOptions": {
+    "types": ["jest", "vite/client"],
+    "noEmit": true,
+    "composite": false
+  },
+  "include": ["./**/*", "../setupTests.ts"],
+  "exclude": []
+}

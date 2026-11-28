@@ -17,7 +17,7 @@
     "react-dom": "latest",
     "react-router-dom": "latest",
     "typescript": "latest",
-    "vite": "latest"
+    "vite": "^8.4.0"
   },
   "devDependencies": {
     "@babel/core": "^8.1.4",
