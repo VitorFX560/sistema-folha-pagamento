@@ -151,4 +151,21 @@ class FolhaPagamentoUnitTest {
         assertNotNull(resumo);
         assertEquals("2026-11", resumo.getPeriodoReferencia());
     }
+
+    @Test
+    @DisplayName("RelatorioFolhaIndividual deve suportar construtor padrao e acesso aos atributos")
+    void deveInstanciarRelatorioFolhaIndividualComConstrutorPadrao() {
+        RelatorioFolhaIndividual dto = new RelatorioFolhaIndividual();
+        dto.setMatricula("300");
+        dto.setNome("Gabi");
+        dto.setTipoColaborador("ColaboradorPadrao");
+        dto.setSalarioBase(new BigDecimal("2200.00"));
+        dto.setSalarioFinal(new BigDecimal("2200.00"));
+
+        assertEquals("300", dto.getMatricula());
+        assertEquals("Gabi", dto.getNome());
+        assertEquals("ColaboradorPadrao", dto.getTipoColaborador());
+        assertEquals(new BigDecimal("2200.00"), dto.getSalarioBase());
+        assertEquals(new BigDecimal("2200.00"), dto.getSalarioFinal());
+    }
 }

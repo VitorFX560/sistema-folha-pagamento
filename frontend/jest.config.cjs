@@ -19,7 +19,7 @@ module.exports = {
     "\\.(css|less|scss|sass)$": "identity-obj-proxy"
   },
   collectCoverageFrom: [
-    "src/types.ts",
-    "src/api.ts"
+    "src/api.ts",
+    "src/App.tsx"
   ]
 };
