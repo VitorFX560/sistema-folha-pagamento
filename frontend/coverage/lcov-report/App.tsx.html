@@ -414,7 +414,13 @@
 <a name='L349'></a><a href='#L349'>349</a>
 <a name='L350'></a><a href='#L350'>350</a>
 <a name='L351'></a><a href='#L351'>351</a>
-<a name='L352'></a><a href='#L352'>352</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L352'></a><a href='#L352'>352</a>
+<a name='L353'></a><a href='#L353'>353</a>
+<a name='L354'></a><a href='#L354'>354</a>
+<a name='L355'></a><a href='#L355'>355</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -771,6 +777,9 @@ import { Activity, ArrowDownLeft, ArrowRight, Banknote, BriefcaseBusiness, Check
 import { api, ApiError } from './api';
 import type { Colaborador, ItemFolha, NovoColaborador, TipoColaborador } from './types';
 &nbsp;
+type ComTipo = { tipo?: string; tipoColaborador?: string; tipo_colaborador?: string };
+type ResumoApi = { totalColaboradores?: number; quantidadeColaboradores?: number; valorTotal?: number; valorTotalFolha?: number };
+&nbsp;
 const money = (value: number | undefined) =&gt; new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value ?? 0);
 const labels: Record&lt;TipoColaborador, string&gt; = { PADRAO: 'Padrão', COMISSIONADO: 'Comissionado', PRODUCAO: 'Produção' };
 &nbsp;
@@ -833,23 +842,23 @@ function Dashboard() {
   const periodoAPI = useMemo(() =&gt; formatToAPI(currentMonth()), []);
   const sum = useData(() =&gt; api.resumo(periodoAPI)); 
   const detail = useData(() =&gt; api.detalhada(periodoAPI));
-  const counts = useMemo(() =&gt; (detail.data ?? []).reduce((acc, row) =&gt; { acc[kind((row as any).tipo || (row as any).tipoColaborador)] += 1; return acc; }, { PADRAO: 0, COMISSIONADO: 0, PRODUCAO: 0 } as Record&lt;TipoColaborador, number&gt;), [detail.data]);
+  const counts = useMemo(() =&gt; (detail.data ?? []).reduce((acc, row) =&gt; { acc[kind((row as ComTipo).tipo || (row as ComTipo).tipoColaborador)] += 1; return acc; }, { PADRAO: 0, COMISSIONADO: 0, PRODUCAO: 0 } as Record&lt;TipoColaborador, number&gt;), [detail.data]);
   return &lt;&gt;&lt;PageHeading eyebrow="PAINEL EXECUTIVO" title="Visão geral" subtitle="Acompanhe os principais números da folha de pagamento." action={&lt;button className="button secondary" onClick={() =&gt; { void sum.reload(); void detail.reload(); }}&gt;&lt;RefreshCw size={16}/&gt; Atualizar dados&lt;/button&gt;}/&gt;
     {(sum.error || detail.error) &amp;&amp; &lt;ErrorPanel error={sum.error || <span class="branch-1 cbranch-no" title="branch not covered" >detail.error}</span> retry={() =&gt; { void sum.reload(); void detail.reload(); }}/ &gt;}
     &lt;div className="stats-grid"&gt;
-      &lt;StatCard title="Total de colaboradores" value={sum.loading || sum.error ? '—' : String((sum.data as any)?.totalColaboradores ?? <span class="branch-1 cbranch-no" title="branch not covered" >0)</span>} sub="Pessoas cadastradas" icon={&lt;UsersRound size={18}/&gt;} accent="blue"/&gt;
-      &lt;StatCard title="Valor total da folha" value={sum.loading || sum.error ? '—' : money((sum.data as any)?.valorTotal)} sub="Total calculado pelo backend" icon={&lt;Banknote size={18}/&gt;} accent="green"/&gt;
+      &lt;StatCard title="Total de colaboradores" value={sum.loading || sum.error ? '—' : String((sum.data as ResumoApi | null)?.totalColaboradores ?? <span class="branch-1 cbranch-no" title="branch not covered" >0)</span>} sub="Pessoas cadastradas" icon={&lt;UsersRound size={18}/&gt;} accent="blue"/&gt;
+      &lt;StatCard title="Valor total da folha" value={sum.loading || sum.error ? '—' : money((sum.data as ResumoApi | null)?.valorTotal)} sub="Total calculado pelo backend" icon={&lt;Banknote size={18}/&gt;} accent="green"/&gt;
       &lt;StatCard title="Colaboradores padrão" value={detail.loading || detail.error ? '—' : String(counts.PADRAO)} sub="Salário base" icon={&lt;BriefcaseBusiness size={18}/&gt;} accent="violet"/&gt;
       &lt;StatCard title="Comissionados e produção" value={detail.loading || detail.error ? '—' : String(counts.COMISSIONADO + counts.PRODUCAO)} sub="Remuneração variável" icon={&lt;Activity size={18}/&gt;} accent="amber"/&gt;
     &lt;/div&gt;
-    &lt;div className="dashboard-grid"&gt;&lt;section className="panel payroll-summary"&gt;&lt;div className="panel-heading"&gt;&lt;div&gt;&lt;h2&gt;Resumo da folha&lt;/h2&gt;&lt;p&gt;Visão consolidada da remuneração&lt;/p&gt;&lt;/div&gt;&lt;span className="panel-icon"&gt;&lt;Banknote size={18}/&gt;&lt;/span&gt;&lt;/div&gt;{sum.loading ? &lt;div className="summary-skeleton"/&gt; : sum.data &amp;&amp; &lt;&gt;&lt;div className="total-label"&gt;Valor total da folha&lt;/div&gt;&lt;div className="payroll-total"&gt;{money((sum.data as any).valorTotal)}&lt;/div&gt;&lt;div className="summary-divider"/&gt;&lt;div className="summary-line"&gt;&lt;span&gt;Colaboradores na folha&lt;/span&gt;&lt;b&gt;{(sum.data as any).totalColaboradores}&lt;/b&gt;&lt;/div&gt;&lt;/&gt;}&lt;Link className="text-link" to="/folha"&gt;Ver folha completa &lt;ArrowRight size={15}/&gt;&lt;/Link&gt;&lt;/section&gt;
+    &lt;div className="dashboard-grid"&gt;&lt;section className="panel payroll-summary"&gt;&lt;div className="panel-heading"&gt;&lt;div&gt;&lt;h2&gt;Resumo da folha&lt;/h2&gt;&lt;p&gt;Visão consolidada da remuneração&lt;/p&gt;&lt;/div&gt;&lt;span className="panel-icon"&gt;&lt;Banknote size={18}/&gt;&lt;/span&gt;&lt;/div&gt;{sum.loading ? &lt;div className="summary-skeleton"/&gt; : sum.data &amp;&amp; &lt;&gt;&lt;div className="total-label"&gt;Valor total da folha&lt;/div&gt;&lt;div className="payroll-total"&gt;{money((sum.data as ResumoApi).valorTotal)}&lt;/div&gt;&lt;div className="summary-divider"/&gt;&lt;div className="summary-line"&gt;&lt;span&gt;Colaboradores na folha&lt;/span&gt;&lt;b&gt;{(sum.data as ResumoApi).totalColaboradores}&lt;/b&gt;&lt;/div&gt;&lt;/&gt;}&lt;Link className="text-link" to="/folha"&gt;Ver folha completa &lt;ArrowRight size={15}/&gt;&lt;/Link&gt;&lt;/section&gt;
       &lt;section className="panel distribution"&gt;&lt;div className="panel-heading"&gt;&lt;div&gt;&lt;h2&gt;Composição da equipe&lt;/h2&gt;&lt;p&gt;Distribuição por tipo de remuneração&lt;/p&gt;&lt;/div&gt;&lt;span className="panel-icon"&gt;&lt;UsersRound size={18}/&gt;&lt;/span&gt;&lt;/div&gt;{detail.loading ? &lt;div className="summary-skeleton"/&gt; : detail.error ? &lt;p className="inline-error"&gt;Dados de categoria indisponíveis.&lt;/p&gt; : &lt;div className="distribution-body"&gt;{(['PADRAO', 'COMISSIONADO', 'PRODUCAO'] as TipoColaborador[]).map((type) =&gt; { const total = detail.data?.length ?? <span class="branch-1 cbranch-no" title="branch not covered" >0;</span> const percent = total ? (counts[type] / total) * 100 : 0; return &lt;div className="distribution-row" key={type}&gt;&lt;div&gt;&lt;span className={`legend-dot ${type.toLowerCase()}`}/&gt;&lt;span&gt;{labels[type]}&lt;/span&gt;&lt;b&gt;{counts[type]}&lt;/b&gt;&lt;/div&gt;&lt;div className="meter"&gt;&lt;i className={type.toLowerCase()} style={{ width: `${percent}%` }}/&gt;&lt;/div&gt;&lt;/div&gt;; })}&lt;/div&gt;}&lt;Link className="text-link" to="/colaboradores"&gt;Ver colaboradores &lt;ArrowRight size={15}/&gt;&lt;/Link&gt;&lt;/section&gt;&lt;/div&gt;
     &lt;section className="panel table-panel"&gt;&lt;div className="panel-heading"&gt;&lt;div&gt;&lt;h2&gt;Folha de pagamento&lt;/h2&gt;&lt;p&gt;Remuneração calculada para cada colaborador&lt;/p&gt;&lt;/div&gt;&lt;Link className="button text-button" to="/folha"&gt;Ver folha completa &lt;ArrowRight size={15}/&gt;&lt;/Link&gt;&lt;/div&gt;{detail.loading ? &lt;Loading/&gt; : detail.data?.length ? &lt;PayrollTable rows={detail.data.slice(0, 5)}/&gt; : !detail.error ? &lt;Empty title="Sua folha começa aqui" description="Cadastre o primeiro colaborador para visualizar o resumo da remuneração." action={&lt;Link className="button primary" to="/colaboradores/novo"&gt;&lt;Plus size={16}/&gt; Cadastrar colaborador&lt;/Link&gt;}/&gt; : null}&lt;/section&gt;
     &lt;div className="dashboard-note"&gt;&lt;i&gt;&lt;Check size={14}/&gt;&lt;/i&gt; Os valores de remuneração são calculados e fornecidos pela API do sistema.&lt;/div&gt;
   &lt;/&gt;;
 }
 &nbsp;
-function PayrollTable({ rows }: { rows: ItemFolha[] }) { return &lt;div className="table-scroll"&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;MATRÍCULA&lt;/th&gt;&lt;th&gt;COLABORADOR&lt;/th&gt;&lt;th&gt;TIPO&lt;/th&gt;&lt;th&gt;SALÁRIO BASE&lt;/th&gt;&lt;th&gt;SALÁRIO FINAL&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{rows.map(row =&gt; &lt;tr key={row.matricula}&gt;&lt;td className="id-cell"&gt;#{row.matricula}&lt;/td&gt;&lt;td&gt;&lt;div className="person-cell"&gt;&lt;span className="person-avatar"&gt;{row.nome.slice(0, 1).toUpperCase()}&lt;/span&gt;&lt;b&gt;{row.nome}&lt;/b&gt;&lt;/div&gt;&lt;/td&gt;&lt;td&gt;&lt;Badge type={kind((row as any).tipo || (row as any).tipoColaborador)}/&gt;&lt;/td&gt;&lt;td&gt;{money(row.salarioBase)}&lt;/td&gt;&lt;td className="final-salary"&gt;{money(row.salarioFinal)}&lt;/td&gt;&lt;/tr&gt;)}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;; }
+function PayrollTable({ rows }: { rows: ItemFolha[] }) { return &lt;div className="table-scroll"&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;MATRÍCULA&lt;/th&gt;&lt;th&gt;COLABORADOR&lt;/th&gt;&lt;th&gt;TIPO&lt;/th&gt;&lt;th&gt;SALÁRIO BASE&lt;/th&gt;&lt;th&gt;SALÁRIO FINAL&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{rows.map(row =&gt; &lt;tr key={row.matricula}&gt;&lt;td className="id-cell"&gt;#{row.matricula}&lt;/td&gt;&lt;td&gt;&lt;div className="person-cell"&gt;&lt;span className="person-avatar"&gt;{row.nome.slice(0, 1).toUpperCase()}&lt;/span&gt;&lt;b&gt;{row.nome}&lt;/b&gt;&lt;/div&gt;&lt;/td&gt;&lt;td&gt;&lt;Badge type={kind((row as ComTipo).tipo || (row as ComTipo).tipoColaborador)}/&gt;&lt;/td&gt;&lt;td&gt;{money(row.salarioBase)}&lt;/td&gt;&lt;td className="final-salary"&gt;{money(row.salarioFinal)}&lt;/td&gt;&lt;/tr&gt;)}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;; }
 function Badge({ type }: { type: TipoColaborador }) { return &lt;span className={`badge ${type.toLowerCase()}`}&gt;&lt;i/&gt;{labels[type]}&lt;/span&gt;; }
 function Empty({ title, description, action }: { title: string; description: string; action?: ReactNode }) { return &lt;div className="empty-state"&gt;&lt;div className="empty-icon"&gt;&lt;UsersRound size={22}/&gt;&lt;/div&gt;&lt;b&gt;{title}&lt;/b&gt;&lt;p&gt;{description}&lt;/p&gt;{action}&lt;/div&gt;; }
 &nbsp;
@@ -858,14 +867,14 @@ function Colaboradores({ notify }: { notify: (s: string, error?: boolean) =&gt; 
   
   const filtered = useMemo(() =&gt; (data ?? []).filter(person =&gt; { 
     const matches = `${person.nome} ${person.matricula}`.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')); 
-    const pTipo = kind((person as any).tipo || (person as any).tipo_colaborador);
+    const pTipo = kind((person as ComTipo).tipo || (person as ComTipo).tipo_colaborador);
     return matches &amp;&amp; (filter === 'TODOS' || pTipo === filter); 
   }), [data, search, filter]);
 &nbsp;
   return &lt;&gt;&lt;PageHeading eyebrow="GESTÃO DE PESSOAS" title="Colaboradores" subtitle="Consulte os cadastros e acompanhe a remuneração da equipe." action={&lt;Link className="button primary" to="/colaboradores/novo"&gt;&lt;Plus size={17}/&gt; Novo colaborador&lt;/Link&gt;}/&gt;
     &lt;section className="panel table-panel directory"&gt;&lt;div className="directory-toolbar"&gt;&lt;div className="search-box"&gt;&lt;Search size={17}/&gt;&lt;input aria-label="Buscar colaborador" placeholder="Buscar por nome ou matrícula..." value={search} onChange={e =&gt; setSearch(e.target.value)}/&gt;&lt;/div&gt;&lt;select aria-label="Filtrar por tipo" value={filter} onChange={e =&gt; setFilter(e.target.value)}&gt;&lt;option value="TODOS"&gt;Todos os tipos&lt;/option&gt;&lt;option value="PADRAO"&gt;Padrão&lt;/option&gt;&lt;option value="COMISSIONADO"&gt;Comissionado&lt;/option&gt;&lt;option value="PRODUCAO"&gt;Produção&lt;/option&gt;&lt;/select&gt;&lt;button className="icon-button" aria-label="Atualizar colaboradores" onClick={() =&gt; void reload()}&gt;&lt;RefreshCw size={16}/&gt;&lt;/button&gt;&lt;/div&gt;{loading ? &lt;Loading rows={6}/&gt; : error ? <span class="branch-0 cbranch-no" title="branch not covered" >&lt;ErrorPanel error={error} retry={<span class="fstat-no" title="function not covered" >()</span> =&gt; <span class="cstat-no" title="statement not covered" >void reload()}</span>/&gt; </span>: filtered.length ? &lt;div className="table-scroll"&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;MATRÍCULA&lt;/th&gt;&lt;th&gt;COLABORADOR&lt;/th&gt;&lt;th&gt;TIPO&lt;/th&gt;&lt;th&gt;SALÁRIO BASE&lt;/th&gt;&lt;th&gt;REMUNERAÇÃO ADICIONAL&lt;/th&gt;&lt;th&gt;AÇÕES&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{filtered.map(p =&gt; &lt;tr key={p.matricula}&gt;&lt;td className="id-cell"&gt;#{p.matricula}&lt;/td&gt;&lt;td&gt;&lt;div className="person-cell"&gt;&lt;span className="person-avatar"&gt;{p.nome.slice(0, 1).toUpperCase()}&lt;/span&gt;&lt;b&gt;{p.nome}&lt;/b&gt;&lt;/div&gt;&lt;/td&gt;
       
-      &lt;td&gt;&lt;Badge type={kind((p as any).tipo || (p as any).tipo_colaborador)}/&gt;&lt;/td&gt;
+      &lt;td&gt;&lt;Badge type={kind((p as ComTipo).tipo || (p as ComTipo).tipo_colaborador)}/&gt;&lt;/td&gt;
       
       &lt;td&gt;{money(p.salarioBase)}&lt;/td&gt;&lt;td&gt;{additional(p)}&lt;/td&gt;&lt;td&gt;&lt;button className="row-action" onClick={() =&gt; setSelected(p)}&gt;Visualizar&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;)}&lt;/tbody&gt;&lt;/table&gt;&lt;div className="table-footer"&gt;Exibindo &lt;b&gt;{filtered.length}&lt;/b&gt; de &lt;b&gt;{data?.length ?? <span class="branch-1 cbranch-no" title="branch not covered" >0}</span>&lt;/b&gt; colaboradores&lt;/div&gt;&lt;/div&gt; : &lt;Empty title={data?.length ? 'Nenhum resultado encontrado' : 'Nenhum colaborador cadastrado'} description={data?.length ? 'Tente ajustar a busca ou o filtro selecionado.' : 'Cadastre colaboradores para acompanhar sua folha de pagamento.'} action={!data?.length ? &lt;Link className="button primary" to="/colaboradores/novo"&gt;&lt;Plus size={16}/&gt; Cadastrar colaborador&lt;/Link&gt; : undefined}/&gt;}&lt;/section&gt;
     {selected &amp;&amp; &lt;DetailsModal person={selected} onClose={() =&gt; setSelected(null)} onRefresh={() =&gt; void reload()} notify={notify} /&gt;}
@@ -873,7 +882,7 @@ function Colaboradores({ notify }: { notify: (s: string, error?: boolean) =&gt; 
 }
 &nbsp;
 function additional(person: Colaborador) { 
-  const t = kind((person as any).tipo || (person as any).tipo_colaborador);
+  const t = kind((person as ComTipo).tipo || (person as ComTipo).tipo_colaborador);
   if (t === 'COMISSIONADO') return &lt;span&gt;{money(person.valorVendas)} em vendas &lt;small className="muted"&gt;· {new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(person.percentualComissao ?? <span class="branch-1 cbranch-no" title="branch not covered" >0)</span>}%&lt;/small&gt;&lt;/span&gt;; 
   if (t === 'PRODUCAO') return &lt;span&gt;{person.quantidadeProduzida ?? <span class="branch-1 cbranch-no" title="branch not covered" >0}</span> un. &lt;small className="muted"&gt;· {money(person.valorPorUnidade)}/un.&lt;/small&gt;&lt;/span&gt;; 
   return &lt;span className="muted"&gt;—&lt;/span&gt;; 
@@ -888,7 +897,7 @@ function DetailsModal({ person, onClose, onRefresh, notify }: { person: Colabora
   const [isProcessing, setIsProcessing] = useState(false);
   
   // AQUI É A MÁGICA: O 'type' agora é um Estado (State) em vez de ser estático!
-  const [type, setType] = useState&lt;TipoColaborador&gt;(kind((person as any).tipo || (person as any).tipo_colaborador));
+  const [type, setType] = useState&lt;TipoColaborador&gt;(kind((person as ComTipo).tipo || (person as ComTipo).tipo_colaborador));
   
   const [values, setValues] = useState({
     nome: person.nome,
@@ -910,7 +919,7 @@ function DetailsModal({ person, onClose, onRefresh, notify }: { person: Colabora
       notify('Colaborador excluído com sucesso.');
       onRefresh();
       onClose();
-    } catch (e) {
+    } catch {
       notify('Erro ao excluir colaborador.', true);
       setIsProcessing(false);
     }
@@ -944,7 +953,7 @@ function DetailsModal({ person, onClose, onRefresh, notify }: { person: Colabora
       notify('Dados atualizados com sucesso.');
       onRefresh();
       setIsEditing(false);
-    } catch (e) {
+    } catch {
       notify('Erro ao atualizar os dados.', true);
     } finally {
       setIsProcessing(false);
@@ -1101,18 +1110,18 @@ function Folha() {
       &lt;button className="button secondary" onClick={() =&gt; window.print()}&gt;&lt;FileBarChart2 size={16}/&gt; Imprimir&lt;/button&gt;
       &lt;button className="button secondary" onClick={() =&gt; { void reload(); void sum.reload(); }}&gt;&lt;RefreshCw size={16}/&gt; Atualizar&lt;/button&gt;
     &lt;/&gt;}/&gt;{(error || sum.error) &amp;&amp; &lt;ErrorPanel error={error || <span class="branch-1 cbranch-no" title="branch not covered" >sum.error}</span> retry={() =&gt; { void reload(); void sum.reload(); }}/&gt;}&lt;div className="payroll-banner"&gt;&lt;div className="banner-icon"&gt;&lt;Banknote size={21}/&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;VALOR TOTAL DA FOLHA&lt;/span&gt;
-    &lt;strong&gt;{sum.loading ? '—' : money((sum.data as any)?.valorTotal)}&lt;/strong&gt;&lt;/div&gt;&lt;div className="banner-count"&gt;
-    &lt;b&gt;{sum.loading ? '—' : (sum.data as any)?.totalColaboradores ?? 0}&lt;/b&gt;&lt;span&gt;colaboradores&lt;/span&gt;&lt;/div&gt;&lt;div className="calculated-label"&gt;&lt;i/&gt; Calculado pela API&lt;/div&gt;&lt;/div&gt;&lt;section className="panel table-panel"&gt;&lt;div className="panel-heading"&gt;&lt;div&gt;&lt;h2&gt;Detalhamento individual&lt;/h2&gt;&lt;p&gt;Salário base e salário final por colaborador&lt;/p&gt;&lt;/div&gt;&lt;span className="record-count"&gt;{data?.length ?? 0} registros&lt;/span&gt;&lt;/div&gt;{loading ? &lt;Loading rows={6}/&gt; : data?.length ? &lt;PayrollTable rows={data}/&gt; : !error ? &lt;Empty title="Folha sem colaboradores" description="Quando houver colaboradores cadastrados, o detalhamento aparecerá aqui." action={&lt;Link className="button primary" to="/colaboradores/novo"&gt;&lt;Plus size={16}/&gt; Cadastrar colaborador&lt;/Link&gt;}/&gt; : null}&lt;/section&gt;&lt;p className="page-footnote"&gt;A API fornece salário base e salário final. Detalhes de adicionais estão disponíveis no cadastro do colaborador.&lt;/p&gt;&lt;/&gt;; 
+    &lt;strong&gt;{sum.loading ? '—' : money((sum.data as ResumoApi | null)?.valorTotal)}&lt;/strong&gt;&lt;/div&gt;&lt;div className="banner-count"&gt;
+    &lt;b&gt;{sum.loading ? '—' : (sum.data as ResumoApi | null)?.totalColaboradores ?? 0}&lt;/b&gt;&lt;span&gt;colaboradores&lt;/span&gt;&lt;/div&gt;&lt;div className="calculated-label"&gt;&lt;i/&gt; Calculado pela API&lt;/div&gt;&lt;/div&gt;&lt;section className="panel table-panel"&gt;&lt;div className="panel-heading"&gt;&lt;div&gt;&lt;h2&gt;Detalhamento individual&lt;/h2&gt;&lt;p&gt;Salário base e salário final por colaborador&lt;/p&gt;&lt;/div&gt;&lt;span className="record-count"&gt;{data?.length ?? 0} registros&lt;/span&gt;&lt;/div&gt;{loading ? &lt;Loading rows={6}/&gt; : data?.length ? &lt;PayrollTable rows={data}/&gt; : !error ? &lt;Empty title="Folha sem colaboradores" description="Quando houver colaboradores cadastrados, o detalhamento aparecerá aqui." action={&lt;Link className="button primary" to="/colaboradores/novo"&gt;&lt;Plus size={16}/&gt; Cadastrar colaborador&lt;/Link&gt;}/&gt; : null}&lt;/section&gt;&lt;p className="page-footnote"&gt;A API fornece salário base e salário final. Detalhes de adicionais estão disponíveis no cadastro do colaborador.&lt;/p&gt;&lt;/&gt;; 
 }
 &nbsp;
 function Relatorios() { 
   const periodoAPI = useMemo(() =&gt; formatToAPI(currentMonth()), []);
   const summary = useData(() =&gt; api.resumo(periodoAPI)); 
   const detail = useData(() =&gt; api.detalhada(periodoAPI)); 
-  const byType = useMemo(() =&gt; (detail.data ?? []).reduce((acc, item) =&gt; { acc[kind((item as any).tipo || (item as any).tipoColaborador)] += 1; return acc; }, { PADRAO: 0, COMISSIONADO: 0, PRODUCAO: 0 } as Record&lt;TipoColaborador, number&gt;), [detail.data]); 
+  const byType = useMemo(() =&gt; (detail.data ?? []).reduce((acc, item) =&gt; { acc[kind((item as ComTipo).tipo || (item as ComTipo).tipoColaborador)] += 1; return acc; }, { PADRAO: 0, COMISSIONADO: 0, PRODUCAO: 0 } as Record&lt;TipoColaborador, number&gt;), [detail.data]); 
   return &lt;&gt;&lt;PageHeading eyebrow="ANÁLISE DA FOLHA" title="Relatórios" subtitle="Resumo consolidado e composição dos colaboradores cadastrados." action={&lt;button className="button secondary" onClick={() =&gt; { void summary.reload(); void detail.reload(); }}&gt;&lt;RefreshCw size={16}/&gt; Atualizar&lt;/button&gt;}/&gt;{(summary.error || detail.error) &amp;&amp; <span class="branch-2 cbranch-no" title="branch not covered" >&lt;ErrorPanel error={summary.error || detail.error} retry={<span class="fstat-no" title="function not covered" >()</span> =&gt; { <span class="cstat-no" title="statement not covered" >void summary.reload(); <span class="cstat-no" title="statement not covered" ></span>void detail.reload(); </span>}}/&gt;}</span>&lt;div className="stats-grid reports-stats"&gt;
-    &lt;StatCard title="Colaboradores" value={summary.loading ? '—' : String((summary.data as any)?.totalColaboradores ?? <span class="branch-1 cbranch-no" title="branch not covered" >0)</span>} sub="Total cadastrado" icon={&lt;UsersRound size={18}/&gt;} accent="blue"/&gt;
-    &lt;StatCard title="Valor total da folha" value={summary.loading ? '—' : money((summary.data as any)?.valorTotal)} sub="Soma dos salários finais" icon={&lt;Banknote size={18}/&gt;} accent="green"/&gt;
+    &lt;StatCard title="Colaboradores" value={summary.loading ? '—' : String((summary.data as ResumoApi | null)?.totalColaboradores ?? <span class="branch-1 cbranch-no" title="branch not covered" >0)</span>} sub="Total cadastrado" icon={&lt;UsersRound size={18}/&gt;} accent="blue"/&gt;
+    &lt;StatCard title="Valor total da folha" value={summary.loading ? '—' : money((summary.data as ResumoApi | null)?.valorTotal)} sub="Soma dos salários finais" icon={&lt;Banknote size={18}/&gt;} accent="green"/&gt;
     &lt;/div&gt;&lt;section className="panel report-panel"&gt;&lt;div className="panel-heading"&gt;&lt;div&gt;&lt;h2&gt;Colaboradores por categoria&lt;/h2&gt;&lt;p&gt;Distribuição calculada a partir do relatório detalhado.&lt;/p&gt;&lt;/div&gt;&lt;span className="panel-icon"&gt;&lt;FileBarChart2 size={18}/&gt;&lt;/span&gt;&lt;/div&gt;{detail.loading ? &lt;Loading rows={3}/&gt; : &lt;div className="report-categories"&gt;{(['PADRAO', 'COMISSIONADO', 'PRODUCAO'] as TipoColaborador[]).map(t =&gt; { const total = detail.data?.length ?? <span class="branch-1 cbranch-no" title="branch not covered" >0;</span> const value = byType[t]; const share = total ? Math.round(value / total * 100) : <span class="branch-1 cbranch-no" title="branch not covered" >0;</span> return &lt;div className="category-card" key={t}&gt;&lt;div className="category-top"&gt;&lt;Badge type={t}/&gt;&lt;span&gt;{share}%&lt;/span&gt;&lt;/div&gt;&lt;strong&gt;{value}&lt;/strong&gt;&lt;small&gt;colaboradores&lt;/small&gt;&lt;div className="meter"&gt;&lt;i className={t.toLowerCase()} style={{ width: `${share}%` }}/&gt;&lt;/div&gt;&lt;/div&gt;; })}&lt;/div&gt;}&lt;p className="report-note"&gt;O resumo da API contém quantidade total e valor total da folha. Totais financeiros por categoria não são disponibilizados pelo backend.&lt;/p&gt;&lt;/section&gt;&lt;/&gt;; 
 }
 &nbsp;
@@ -1123,7 +1132,7 @@ export default App;</pre></td></tr></table></pre>
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-11-28T21:49:48.631Z
+                at 2026-11-28T22:01:28.195Z
             </div>
         <script src="prettify.js"></script>
         <script>

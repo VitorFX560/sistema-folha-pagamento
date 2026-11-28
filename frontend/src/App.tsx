@@ -4,6 +4,9 @@ import { Activity, ArrowDownLeft, ArrowRight, Banknote, BriefcaseBusiness, Check
 import { api, ApiError } from './api';
 import type { Colaborador, ItemFolha, NovoColaborador, TipoColaborador } from './types';
 
+type ComTipo = { tipo?: string; tipoColaborador?: string; tipo_colaborador?: string };
+type ResumoApi = { totalColaboradores?: number; quantidadeColaboradores?: number; valorTotal?: number; valorTotalFolha?: number };
+
 const money = (value: number | undefined) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value ?? 0);
 const labels: Record<TipoColaborador, string> = { PADRAO: 'Padrão', COMISSIONADO: 'Comissionado', PRODUCAO: 'Produção' };
 
@@ -66,23 +69,23 @@ function Dashboard() {
   const periodoAPI = useMemo(() => formatToAPI(currentMonth()), []);
   const sum = useData(() => api.resumo(periodoAPI)); 
   const detail = useData(() => api.detalhada(periodoAPI));
-  const counts = useMemo(() => (detail.data ?? []).reduce((acc, row) => { acc[kind((row as any).tipo || (row as any).tipoColaborador)] += 1; return acc; }, { PADRAO: 0, COMISSIONADO: 0, PRODUCAO: 0 } as Record<TipoColaborador, number>), [detail.data]);
+  const counts = useMemo(() => (detail.data ?? []).reduce((acc, row) => { acc[kind((row as ComTipo).tipo || (row as ComTipo).tipoColaborador)] += 1; return acc; }, { PADRAO: 0, COMISSIONADO: 0, PRODUCAO: 0 } as Record<TipoColaborador, number>), [detail.data]);
   return <><PageHeading eyebrow="PAINEL EXECUTIVO" title="Visão geral" subtitle="Acompanhe os principais números da folha de pagamento." action={<button className="button secondary" onClick={() => { void sum.reload(); void detail.reload(); }}><RefreshCw size={16}/> Atualizar dados</button>}/>
     {(sum.error || detail.error) && <ErrorPanel error={sum.error || detail.error} retry={() => { void sum.reload(); void detail.reload(); }}/ >}
     <div className="stats-grid">
-      <StatCard title="Total de colaboradores" value={sum.loading || sum.error ? '—' : String((sum.data as any)?.totalColaboradores ?? 0)} sub="Pessoas cadastradas" icon={<UsersRound size={18}/>} accent="blue"/>
-      <StatCard title="Valor total da folha" value={sum.loading || sum.error ? '—' : money((sum.data as any)?.valorTotal)} sub="Total calculado pelo backend" icon={<Banknote size={18}/>} accent="green"/>
+      <StatCard title="Total de colaboradores" value={sum.loading || sum.error ? '—' : String((sum.data as ResumoApi | null)?.totalColaboradores ?? 0)} sub="Pessoas cadastradas" icon={<UsersRound size={18}/>} accent="blue"/>
+      <StatCard title="Valor total da folha" value={sum.loading || sum.error ? '—' : money((sum.data as ResumoApi | null)?.valorTotal)} sub="Total calculado pelo backend" icon={<Banknote size={18}/>} accent="green"/>
       <StatCard title="Colaboradores padrão" value={detail.loading || detail.error ? '—' : String(counts.PADRAO)} sub="Salário base" icon={<BriefcaseBusiness size={18}/>} accent="violet"/>
       <StatCard title="Comissionados e produção" value={detail.loading || detail.error ? '—' : String(counts.COMISSIONADO + counts.PRODUCAO)} sub="Remuneração variável" icon={<Activity size={18}/>} accent="amber"/>
     </div>
-    <div className="dashboard-grid"><section className="panel payroll-summary"><div className="panel-heading"><div><h2>Resumo da folha</h2><p>Visão consolidada da remuneração</p></div><span className="panel-icon"><Banknote size={18}/></span></div>{sum.loading ? <div className="summary-skeleton"/> : sum.data && <><div className="total-label">Valor total da folha</div><div className="payroll-total">{money((sum.data as any).valorTotal)}</div><div className="summary-divider"/><div className="summary-line"><span>Colaboradores na folha</span><b>{(sum.data as any).totalColaboradores}</b></div></>}<Link className="text-link" to="/folha">Ver folha completa <ArrowRight size={15}/></Link></section>
+    <div className="dashboard-grid"><section className="panel payroll-summary"><div className="panel-heading"><div><h2>Resumo da folha</h2><p>Visão consolidada da remuneração</p></div><span className="panel-icon"><Banknote size={18}/></span></div>{sum.loading ? <div className="summary-skeleton"/> : sum.data && <><div className="total-label">Valor total da folha</div><div className="payroll-total">{money((sum.data as ResumoApi).valorTotal)}</div><div className="summary-divider"/><div className="summary-line"><span>Colaboradores na folha</span><b>{(sum.data as ResumoApi).totalColaboradores}</b></div></>}<Link className="text-link" to="/folha">Ver folha completa <ArrowRight size={15}/></Link></section>
       <section className="panel distribution"><div className="panel-heading"><div><h2>Composição da equipe</h2><p>Distribuição por tipo de remuneração</p></div><span className="panel-icon"><UsersRound size={18}/></span></div>{detail.loading ? <div className="summary-skeleton"/> : detail.error ? <p className="inline-error">Dados de categoria indisponíveis.</p> : <div className="distribution-body">{(['PADRAO', 'COMISSIONADO', 'PRODUCAO'] as TipoColaborador[]).map((type) => { const total = detail.data?.length ?? 0; const percent = total ? (counts[type] / total) * 100 : 0; return <div className="distribution-row" key={type}><div><span className={`legend-dot ${type.toLowerCase()}`}/><span>{labels[type]}</span><b>{counts[type]}</b></div><div className="meter"><i className={type.toLowerCase()} style={{ width: `${percent}%` }}/></div></div>; })}</div>}<Link className="text-link" to="/colaboradores">Ver colaboradores <ArrowRight size={15}/></Link></section></div>
     <section className="panel table-panel"><div className="panel-heading"><div><h2>Folha de pagamento</h2><p>Remuneração calculada para cada colaborador</p></div><Link className="button text-button" to="/folha">Ver folha completa <ArrowRight size={15}/></Link></div>{detail.loading ? <Loading/> : detail.data?.length ? <PayrollTable rows={detail.data.slice(0, 5)}/> : !detail.error ? <Empty title="Sua folha começa aqui" description="Cadastre o primeiro colaborador para visualizar o resumo da remuneração." action={<Link className="button primary" to="/colaboradores/novo"><Plus size={16}/> Cadastrar colaborador</Link>}/> : null}</section>
     <div className="dashboard-note"><i><Check size={14}/></i> Os valores de remuneração são calculados e fornecidos pela API do sistema.</div>
   </>;
 }
 
-function PayrollTable({ rows }: { rows: ItemFolha[] }) { return <div className="table-scroll"><table><thead><tr><th>MATRÍCULA</th><th>COLABORADOR</th><th>TIPO</th><th>SALÁRIO BASE</th><th>SALÁRIO FINAL</th></tr></thead><tbody>{rows.map(row => <tr key={row.matricula}><td className="id-cell">#{row.matricula}</td><td><div className="person-cell"><span className="person-avatar">{row.nome.slice(0, 1).toUpperCase()}</span><b>{row.nome}</b></div></td><td><Badge type={kind((row as any).tipo || (row as any).tipoColaborador)}/></td><td>{money(row.salarioBase)}</td><td className="final-salary">{money(row.salarioFinal)}</td></tr>)}</tbody></table></div>; }
+function PayrollTable({ rows }: { rows: ItemFolha[] }) { return <div className="table-scroll"><table><thead><tr><th>MATRÍCULA</th><th>COLABORADOR</th><th>TIPO</th><th>SALÁRIO BASE</th><th>SALÁRIO FINAL</th></tr></thead><tbody>{rows.map(row => <tr key={row.matricula}><td className="id-cell">#{row.matricula}</td><td><div className="person-cell"><span className="person-avatar">{row.nome.slice(0, 1).toUpperCase()}</span><b>{row.nome}</b></div></td><td><Badge type={kind((row as ComTipo).tipo || (row as ComTipo).tipoColaborador)}/></td><td>{money(row.salarioBase)}</td><td className="final-salary">{money(row.salarioFinal)}</td></tr>)}</tbody></table></div>; }
 function Badge({ type }: { type: TipoColaborador }) { return <span className={`badge ${type.toLowerCase()}`}><i/>{labels[type]}</span>; }
 function Empty({ title, description, action }: { title: string; description: string; action?: ReactNode }) { return <div className="empty-state"><div className="empty-icon"><UsersRound size={22}/></div><b>{title}</b><p>{description}</p>{action}</div>; }
 
@@ -91,14 +94,14 @@ function Colaboradores({ notify }: { notify: (s: string, error?: boolean) => voi
   
   const filtered = useMemo(() => (data ?? []).filter(person => { 
     const matches = `${person.nome} ${person.matricula}`.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')); 
-    const pTipo = kind((person as any).tipo || (person as any).tipo_colaborador);
+    const pTipo = kind((person as ComTipo).tipo || (person as ComTipo).tipo_colaborador);
     return matches && (filter === 'TODOS' || pTipo === filter); 
   }), [data, search, filter]);
 
   return <><PageHeading eyebrow="GESTÃO DE PESSOAS" title="Colaboradores" subtitle="Consulte os cadastros e acompanhe a remuneração da equipe." action={<Link className="button primary" to="/colaboradores/novo"><Plus size={17}/> Novo colaborador</Link>}/>
     <section className="panel table-panel directory"><div className="directory-toolbar"><div className="search-box"><Search size={17}/><input aria-label="Buscar colaborador" placeholder="Buscar por nome ou matrícula..." value={search} onChange={e => setSearch(e.target.value)}/></div><select aria-label="Filtrar por tipo" value={filter} onChange={e => setFilter(e.target.value)}><option value="TODOS">Todos os tipos</option><option value="PADRAO">Padrão</option><option value="COMISSIONADO">Comissionado</option><option value="PRODUCAO">Produção</option></select><button className="icon-button" aria-label="Atualizar colaboradores" onClick={() => void reload()}><RefreshCw size={16}/></button></div>{loading ? <Loading rows={6}/> : error ? <ErrorPanel error={error} retry={() => void reload()}/> : filtered.length ? <div className="table-scroll"><table><thead><tr><th>MATRÍCULA</th><th>COLABORADOR</th><th>TIPO</th><th>SALÁRIO BASE</th><th>REMUNERAÇÃO ADICIONAL</th><th>AÇÕES</th></tr></thead><tbody>{filtered.map(p => <tr key={p.matricula}><td className="id-cell">#{p.matricula}</td><td><div className="person-cell"><span className="person-avatar">{p.nome.slice(0, 1).toUpperCase()}</span><b>{p.nome}</b></div></td>
       
-      <td><Badge type={kind((p as any).tipo || (p as any).tipo_colaborador)}/></td>
+      <td><Badge type={kind((p as ComTipo).tipo || (p as ComTipo).tipo_colaborador)}/></td>
       
       <td>{money(p.salarioBase)}</td><td>{additional(p)}</td><td><button className="row-action" onClick={() => setSelected(p)}>Visualizar</button></td></tr>)}</tbody></table><div className="table-footer">Exibindo <b>{filtered.length}</b> de <b>{data?.length ?? 0}</b> colaboradores</div></div> : <Empty title={data?.length ? 'Nenhum resultado encontrado' : 'Nenhum colaborador cadastrado'} description={data?.length ? 'Tente ajustar a busca ou o filtro selecionado.' : 'Cadastre colaboradores para acompanhar sua folha de pagamento.'} action={!data?.length ? <Link className="button primary" to="/colaboradores/novo"><Plus size={16}/> Cadastrar colaborador</Link> : undefined}/>}</section>
     {selected && <DetailsModal person={selected} onClose={() => setSelected(null)} onRefresh={() => void reload()} notify={notify} />}
@@ -106,7 +109,7 @@ function Colaboradores({ notify }: { notify: (s: string, error?: boolean) => voi
 }
 
 function additional(person: Colaborador) { 
-  const t = kind((person as any).tipo || (person as any).tipo_colaborador);
+  const t = kind((person as ComTipo).tipo || (person as ComTipo).tipo_colaborador);
   if (t === 'COMISSIONADO') return <span>{money(person.valorVendas)} em vendas <small className="muted">· {new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(person.percentualComissao ?? 0)}%</small></span>; 
   if (t === 'PRODUCAO') return <span>{person.quantidadeProduzida ?? 0} un. <small className="muted">· {money(person.valorPorUnidade)}/un.</small></span>; 
   return <span className="muted">—</span>; 
@@ -121,7 +124,7 @@ function DetailsModal({ person, onClose, onRefresh, notify }: { person: Colabora
   const [isProcessing, setIsProcessing] = useState(false);
   
   // AQUI É A MÁGICA: O 'type' agora é um Estado (State) em vez de ser estático!
-  const [type, setType] = useState<TipoColaborador>(kind((person as any).tipo || (person as any).tipo_colaborador));
+  const [type, setType] = useState<TipoColaborador>(kind((person as ComTipo).tipo || (person as ComTipo).tipo_colaborador));
   
   const [values, setValues] = useState({
     nome: person.nome,
@@ -143,7 +146,7 @@ function DetailsModal({ person, onClose, onRefresh, notify }: { person: Colabora
       notify('Colaborador excluído com sucesso.');
       onRefresh();
       onClose();
-    } catch (e) {
+    } catch {
       notify('Erro ao excluir colaborador.', true);
       setIsProcessing(false);
     }
@@ -177,7 +180,7 @@ function DetailsModal({ person, onClose, onRefresh, notify }: { person: Colabora
       notify('Dados atualizados com sucesso.');
       onRefresh();
       setIsEditing(false);
-    } catch (e) {
+    } catch {
       notify('Erro ao atualizar os dados.', true);
     } finally {
       setIsProcessing(false);
@@ -334,18 +337,18 @@ function Folha() {
       <button className="button secondary" onClick={() => window.print()}><FileBarChart2 size={16}/> Imprimir</button>
       <button className="button secondary" onClick={() => { void reload(); void sum.reload(); }}><RefreshCw size={16}/> Atualizar</button>
     </>}/>{(error || sum.error) && <ErrorPanel error={error || sum.error} retry={() => { void reload(); void sum.reload(); }}/>}<div className="payroll-banner"><div className="banner-icon"><Banknote size={21}/></div><div><span>VALOR TOTAL DA FOLHA</span>
-    <strong>{sum.loading ? '—' : money((sum.data as any)?.valorTotal)}</strong></div><div className="banner-count">
-    <b>{sum.loading ? '—' : (sum.data as any)?.totalColaboradores ?? 0}</b><span>colaboradores</span></div><div className="calculated-label"><i/> Calculado pela API</div></div><section className="panel table-panel"><div className="panel-heading"><div><h2>Detalhamento individual</h2><p>Salário base e salário final por colaborador</p></div><span className="record-count">{data?.length ?? 0} registros</span></div>{loading ? <Loading rows={6}/> : data?.length ? <PayrollTable rows={data}/> : !error ? <Empty title="Folha sem colaboradores" description="Quando houver colaboradores cadastrados, o detalhamento aparecerá aqui." action={<Link className="button primary" to="/colaboradores/novo"><Plus size={16}/> Cadastrar colaborador</Link>}/> : null}</section><p className="page-footnote">A API fornece salário base e salário final. Detalhes de adicionais estão disponíveis no cadastro do colaborador.</p></>; 
+    <strong>{sum.loading ? '—' : money((sum.data as ResumoApi | null)?.valorTotal)}</strong></div><div className="banner-count">
+    <b>{sum.loading ? '—' : (sum.data as ResumoApi | null)?.totalColaboradores ?? 0}</b><span>colaboradores</span></div><div className="calculated-label"><i/> Calculado pela API</div></div><section className="panel table-panel"><div className="panel-heading"><div><h2>Detalhamento individual</h2><p>Salário base e salário final por colaborador</p></div><span className="record-count">{data?.length ?? 0} registros</span></div>{loading ? <Loading rows={6}/> : data?.length ? <PayrollTable rows={data}/> : !error ? <Empty title="Folha sem colaboradores" description="Quando houver colaboradores cadastrados, o detalhamento aparecerá aqui." action={<Link className="button primary" to="/colaboradores/novo"><Plus size={16}/> Cadastrar colaborador</Link>}/> : null}</section><p className="page-footnote">A API fornece salário base e salário final. Detalhes de adicionais estão disponíveis no cadastro do colaborador.</p></>; 
 }
 
 function Relatorios() { 
   const periodoAPI = useMemo(() => formatToAPI(currentMonth()), []);
   const summary = useData(() => api.resumo(periodoAPI)); 
   const detail = useData(() => api.detalhada(periodoAPI)); 
-  const byType = useMemo(() => (detail.data ?? []).reduce((acc, item) => { acc[kind((item as any).tipo || (item as any).tipoColaborador)] += 1; return acc; }, { PADRAO: 0, COMISSIONADO: 0, PRODUCAO: 0 } as Record<TipoColaborador, number>), [detail.data]); 
+  const byType = useMemo(() => (detail.data ?? []).reduce((acc, item) => { acc[kind((item as ComTipo).tipo || (item as ComTipo).tipoColaborador)] += 1; return acc; }, { PADRAO: 0, COMISSIONADO: 0, PRODUCAO: 0 } as Record<TipoColaborador, number>), [detail.data]); 
   return <><PageHeading eyebrow="ANÁLISE DA FOLHA" title="Relatórios" subtitle="Resumo consolidado e composição dos colaboradores cadastrados." action={<button className="button secondary" onClick={() => { void summary.reload(); void detail.reload(); }}><RefreshCw size={16}/> Atualizar</button>}/>{(summary.error || detail.error) && <ErrorPanel error={summary.error || detail.error} retry={() => { void summary.reload(); void detail.reload(); }}/>}<div className="stats-grid reports-stats">
-    <StatCard title="Colaboradores" value={summary.loading ? '—' : String((summary.data as any)?.totalColaboradores ?? 0)} sub="Total cadastrado" icon={<UsersRound size={18}/>} accent="blue"/>
-    <StatCard title="Valor total da folha" value={summary.loading ? '—' : money((summary.data as any)?.valorTotal)} sub="Soma dos salários finais" icon={<Banknote size={18}/>} accent="green"/>
+    <StatCard title="Colaboradores" value={summary.loading ? '—' : String((summary.data as ResumoApi | null)?.totalColaboradores ?? 0)} sub="Total cadastrado" icon={<UsersRound size={18}/>} accent="blue"/>
+    <StatCard title="Valor total da folha" value={summary.loading ? '—' : money((summary.data as ResumoApi | null)?.valorTotal)} sub="Soma dos salários finais" icon={<Banknote size={18}/>} accent="green"/>
     </div><section className="panel report-panel"><div className="panel-heading"><div><h2>Colaboradores por categoria</h2><p>Distribuição calculada a partir do relatório detalhado.</p></div><span className="panel-icon"><FileBarChart2 size={18}/></span></div>{detail.loading ? <Loading rows={3}/> : <div className="report-categories">{(['PADRAO', 'COMISSIONADO', 'PRODUCAO'] as TipoColaborador[]).map(t => { const total = detail.data?.length ?? 0; const value = byType[t]; const share = total ? Math.round(value / total * 100) : 0; return <div className="category-card" key={t}><div className="category-top"><Badge type={t}/><span>{share}%</span></div><strong>{value}</strong><small>colaboradores</small><div className="meter"><i className={t.toLowerCase()} style={{ width: `${share}%` }}/></div></div>; })}</div>}<p className="report-note">O resumo da API contém quantidade total e valor total da folha. Totais financeiros por categoria não são disponibilizados pelo backend.</p></section></>; 
 }
 
