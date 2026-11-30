@@ -2,7 +2,7 @@ import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App';
-import { api, ApiError } from '../api';
+import { api, ApiError, authStorage } from '../api';
 import type { Colaborador, ItemFolha } from '../types';
 
 const mockResumo = (totalColaboradores: number, valorTotal: number) =>
@@ -16,12 +16,19 @@ describe('Integracao e componentes React (App + Dashboard + Colaboradores + Moda
 
   beforeEach(() => {
     jest.restoreAllMocks();
+    authStorage.set({
+      token: 'token-teste-jwt',
+      nome: 'Administrador',
+      email: 'admin@empresa.com',
+      role: 'ADMIN',
+    });
     window.scrollTo = jest.fn();
     window.print = jest.fn();
     window.confirm = jest.fn().mockReturnValue(true);
   });
 
   afterAll(() => {
+    authStorage.clear();
     globalThis.fetch = originalFetch;
   });
 
@@ -180,7 +187,10 @@ describe('Integracao e componentes React (App + Dashboard + Colaboradores + Moda
 
     fireEvent.change(tipoEdit, { target: { value: 'PADRAO' } });
     fireEvent.change(screen.getByLabelText(/Salário base/i), { target: { value: '3100' } });
-    globalThis.fetch = jest.fn().mockResolvedValueOnce({ ok: true } as unknown as Response);
+    globalThis.fetch = jest.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({}),
+    } as unknown as Response);
     fireEvent.click(screen.getByRole('button', { name: /Salvar alterações/i }));
     expect(await screen.findByText(/Dados atualizados com sucesso/i)).toBeInTheDocument();
 
@@ -198,7 +208,7 @@ describe('Integracao e componentes React (App + Dashboard + Colaboradores + Moda
     expect(await screen.findByText(/Erro ao excluir colaborador/i)).toBeInTheDocument();
 
     (window.confirm as jest.Mock).mockReturnValueOnce(true);
-    globalThis.fetch = jest.fn().mockResolvedValueOnce({ ok: true } as unknown as Response);
+    globalThis.fetch = jest.fn().mockResolvedValueOnce({ ok: true, status: 204 } as unknown as Response);
     fireEvent.click(screen.getByRole('button', { name: /Excluir/i }));
     expect(await screen.findByText(/Colaborador excluído com sucesso/i)).toBeInTheDocument();
   });
