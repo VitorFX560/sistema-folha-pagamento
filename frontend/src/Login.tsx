@@ -35,11 +35,10 @@ export function Login({ onLogin }: LoginProps) {
   return (
     <div className="login-page">
       <div className="login-card">
-        <div className="login-brand">
+      <div className="login-brand">
           <span className="brand-name">
-  folha
-  <span className="brand-name">folha<span>pay</span></span>
-</span>
+            folha<span>pay</span>
+          </span>
         </div>
 
         <h1>Acessar sistema</h1>
