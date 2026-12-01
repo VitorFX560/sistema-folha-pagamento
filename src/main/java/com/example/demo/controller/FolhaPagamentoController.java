@@ -12,15 +12,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/folha")
-@CrossOrigin(origins = "*") 
+@CrossOrigin(origins = "*")
 public class FolhaPagamentoController {
 
     @Autowired
     private FolhaPagamentoService service;
-
-    
-
-    
 
     @PostMapping("/colaboradores")
     public ResponseEntity<Colaborador> salvarColaborador(@RequestBody Colaborador colaborador) {
@@ -32,12 +28,10 @@ public class FolhaPagamentoController {
         return ResponseEntity.ok(service.listarColaboradores());
     }
 
-    //  Rota para Atualizar os dados de um colaborador (PUT)
+    // Rota para Atualizar os dados de um colaborador (PUT)
     @PutMapping("/colaboradores/{matricula}")
     public ResponseEntity<Colaborador> atualizarColaborador(@PathVariable String matricula, @RequestBody Colaborador colaboradorAtualizado) {
-        
-        
-        return ResponseEntity.ok(service.salvarColaborador(colaboradorAtualizado));
+        return ResponseEntity.ok(service.atualizarColaborador(matricula, colaboradorAtualizado));
     }
 
     // Rota para Excluir um colaborador (DELETE)
@@ -47,18 +41,14 @@ public class FolhaPagamentoController {
         return ResponseEntity.noContent().build();
     }
 
-    
     // PROCESSAMENTO DA FOLHA COM PERÍODO
-    
 
-    // NOVO: Agora exige que o React envie o período (ex: /api/folha/detalhada?periodo=10/2026)
     @GetMapping("/detalhada")
     public ResponseEntity<List<RelatorioFolhaIndividual>> gerarFolha(
             @RequestParam(name = "periodo") String periodoReferencia) {
         return ResponseEntity.ok(service.gerarFolhaDePagamento(periodoReferencia));
     }
 
-    // NOVO: Exige o período para emitir o resumo
     @GetMapping("/resumo")
     public ResponseEntity<RelatorioResumoFolha> emitirResumo(
             @RequestParam(name = "periodo") String periodoReferencia) {
