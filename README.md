@@ -1,26 +1,62 @@
-# Sistema de Gestão de Folha de Pagamento - Grupo 06
+# Sistema de Gestão de Folha de Pagamento (Folha Pay) — Grupo 08
 
 ## Visão Geral
-Este projeto é uma aplicação web para o processamento e gestão de folhas de pagamento de colaboradores. O backend é uma API REST desenvolvida em Java com Spring Boot, e o frontend foi desenvolvido como uma Single Page Application (SPA) utilizando React.
+Aplicação web para processamento e gestão de folhas de pagamento de colaboradores (Padrão, Comissionado e Produção), com histórico por competência (*snapshot*) e controle de acesso autenticado.
 
-> **Nota Importante:** Toda a modelagem do projeto, incluindo Especificação de Requisitos, Documento de Arquitetura, EAP, Cronograma, Responsáveis e Plano de Qualidade/Testes, encontra-se detalhada no documento oficial da entrega acadêmica (Entregável A1).
+* **Backend:** API REST em Java com Spring Boot e Spring Data JPA.
+* **Frontend:** Single Page Application (SPA) em React + TypeScript + Vite.
+* **Banco de Dados:** PostgreSQL (`folha_pagamento`).
 
-##  Como Executar o Projeto
+> **Nota:** Toda a documentação acadêmica do Trabalho Integrador (A1 e A3) — requisitos, arquitetura, testes, manuais, homologação, qualidade e apresentação — está organizada nas 11 pastas oficiais deste repositório.
 
-1. **Clone o repositório para a sua máquina:**
-   `git clone https://github.com/VitorFX560/sistema-folha-pagamento.git`
+---
 
-2. **Aceda à pasta principal do projeto:**
-   `cd sistema-folha-pagamento`
+## Estrutura do Repositório
 
-3. **Inicie o servidor backend (Spring Boot):**
-   `mvnw clean spring-boot:run`
+* `01_Requisitos/` — Especificação de requisitos e documentos iniciais.
+* `02_Analise/` — Modelagem e análise do sistema.
+* `03_Projeto/` — Arquitetura e projeto técnico.
+* `04_Testes/` — Plano de testes, casos de teste, relatório e testes de aceitação.
+* `05_Codigo_Fonte/` — Código-fonte completo do backend (Spring Boot) e frontend (React/Vite).
+* `06_Banco_Dados/` — Scripts SQL PostgreSQL (`01_schema.sql` e `02_seed.sql`).
+* `07_Executavel/` — Pacote compilado do backend (`demo-0.0.1-SNAPSHOT.jar`) e build de produção do frontend (`frontend_dist/`).
+* `08_Manuais/` — Manual do Usuário e Manual Técnico.
+* `09_Homologacao/` — Termo de Homologação e Checklist Final de Entrega.
+* `10_Qualidade/` — Plano de Garantia da Qualidade, métricas, defeitos e rastreabilidade.
+* `11_Apresentacao/` — Entregável A3 completo e material de apresentação.
+* `docs/evidencias/backend/` — Evidências brutas de execução dos testes (JaCoCo, Surefire e logs).
 
-4. **Acesso à Aplicação (Frontend):**
-   Com o backend a correr, aceda à interface web através do seu navegador no link: `http://localhost:5173/`
+---
 
-##  Acesso à API e Base de Dados
-Durante o desenvolvimento, o servidor Tomcat embutido corre na porta `8080` e utiliza o banco de dados em memória H2.
+## Como Executar o Projeto
 
-* **Testes de API:** Aponte as suas requisições REST (via Postman/Thunder Client) para `http://localhost:8080/` (ex: `POST http://localhost:8080/colaboradores`).
-* **Consola do Banco de Dados:** Valide os dados persistidos em memória acedendo a `http://localhost:8080/h2-console`.
+### 1. Banco de Dados (PostgreSQL)
+1. Certifique-se de que o serviço do PostgreSQL está ativo na porta `5432`.
+2. Crie o banco de dados `folha_pagamento`.
+3. Execute os scripts localizados em `06_Banco_Dados/` nesta ordem:
+   * `01_schema.sql`
+   * `02_seed.sql`
+
+### 2. Backend (Spring Boot)
+```bash
+cd 05_Codigo_Fonte
+./mvnw spring-boot:run
+```
+*(No Windows, utilize `mvnw.cmd spring-boot:run`.)*
+
+A API ficará disponível em `http://localhost:8080`.
+
+### 3. Frontend (React + Vite)
+Em outro terminal:
+```bash
+cd 05_Codigo_Fonte/frontend
+npm install
+npm run dev
+```
+Acesse a interface web em `http://localhost:5173`.
+
+### 4. Execução via Pacote Compilado (Opcional)
+Para rodar o backend diretamente pelo `.jar` gerado na pasta `07_Executavel/`:
+```bash
+java -jar 07_Executavel/demo-0.0.1-SNAPSHOT.jar
+```
