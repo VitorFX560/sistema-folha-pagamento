@@ -1,0 +1,5 @@
+commit 3b683f27ef550c49402e75fd76a44a7d25ceba39
+Author: Vitor Freitas <vitor2871830@gmail.com>
+Date:   Tue Dec 1 00:29:14 2026 -0300
+
+    test: adiciona testes unitarios para camada de autenticacao e seguranca JWT

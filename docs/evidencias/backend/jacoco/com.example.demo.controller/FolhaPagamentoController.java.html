@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FolhaPagamentoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.controller</a> &gt; <span class="el_source">FolhaPagamentoController.java</span></div><h1>FolhaPagamentoController.java</h1><pre class="source lang-java linenums">package com.example.demo.controller;
+
+import com.example.demo.dominio.Colaborador;
+import com.example.demo.dto.RelatorioFolhaIndividual;
+import com.example.demo.dto.RelatorioResumoFolha;
+import com.example.demo.service.FolhaPagamentoService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping(&quot;/api/folha&quot;)
+@CrossOrigin(origins = &quot;*&quot;)
+<span class="fc" id="L20">public class FolhaPagamentoController {</span>
+
+    @Autowired
+    private FolhaPagamentoService service;
+
+    @PostMapping(&quot;/colaboradores&quot;)
+    public ResponseEntity&lt;Colaborador&gt; salvarColaborador(@Valid @RequestBody Colaborador colaborador) {
+<span class="fc" id="L27">        return ResponseEntity.ok(service.salvarColaborador(colaborador));</span>
+    }
+
+    @GetMapping(&quot;/colaboradores&quot;)
+    public ResponseEntity&lt;List&lt;Colaborador&gt;&gt; listarColaboradores() {
+<span class="fc" id="L32">        return ResponseEntity.ok(service.listarColaboradores());</span>
+    }
+
+    // Rota para Atualizar os dados de um colaborador (PUT)
+    @PutMapping(&quot;/colaboradores/{matricula}&quot;)
+    public ResponseEntity&lt;Colaborador&gt; atualizarColaborador(
+            @PathVariable String matricula,
+            @Valid @RequestBody Colaborador colaboradorAtualizado) {
+<span class="fc" id="L40">        return ResponseEntity.ok(service.atualizarColaborador(matricula, colaboradorAtualizado));</span>
+    }
+
+    // Rota para Excluir um colaborador (DELETE)
+    @DeleteMapping(&quot;/colaboradores/{matricula}&quot;)
+    public ResponseEntity&lt;Void&gt; excluirColaborador(@PathVariable String matricula) {
+<span class="fc" id="L46">        service.excluirColaborador(matricula);</span>
+<span class="fc" id="L47">        return ResponseEntity.noContent().build();</span>
+    }
+
+    // PROCESSAMENTO DA FOLHA COM PERÍODO
+
+    @GetMapping(&quot;/detalhada&quot;)
+    public ResponseEntity&lt;List&lt;RelatorioFolhaIndividual&gt;&gt; gerarFolha(
+            @RequestParam(name = &quot;periodo&quot;) String periodoReferencia) {
+<span class="fc" id="L55">        return ResponseEntity.ok(service.gerarFolhaDePagamento(periodoReferencia));</span>
+    }
+
+    @GetMapping(&quot;/resumo&quot;)
+    public ResponseEntity&lt;RelatorioResumoFolha&gt; emitirResumo(
+            @RequestParam(name = &quot;periodo&quot;) String periodoReferencia) {
+<span class="fc" id="L61">        return ResponseEntity.ok(service.emitirResumoDaFolha(periodoReferencia));</span>
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+public ResponseEntity tratarErrosDeValidacao(MethodArgumentNotValidException ex) {
+<span class="fc" id="L66">        Map&lt;String, String&gt; erros = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L67">        ex.getBindingResult().getFieldErrors().forEach(erro -&gt;</span>
+<span class="fc" id="L68">                erros.put(erro.getField(), erro.getDefaultMessage())</span>
+        );
+<span class="fc" id="L70">        return ResponseEntity.badRequest().body(erros);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

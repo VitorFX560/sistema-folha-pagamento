@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FolhaPagamentoService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.service</a> &gt; <span class="el_source">FolhaPagamentoService.java</span></div><h1>FolhaPagamentoService.java</h1><pre class="source lang-java linenums">package com.example.demo.service;
+
+import com.example.demo.dominio.Colaborador;
+import com.example.demo.dominio.ColaboradorComissionado;
+import com.example.demo.dominio.ColaboradorProducao;
+import com.example.demo.dominio.FolhaProcessada;
+import com.example.demo.dto.RelatorioFolhaIndividual;
+import com.example.demo.dto.RelatorioResumoFolha;
+import com.example.demo.repositorio.ColaboradorRepositorio;
+import com.example.demo.repositorio.FolhaProcessadaRepositorio;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+<span class="fc" id="L22">public class FolhaPagamentoService {</span>
+
+    @Autowired
+    private ColaboradorRepositorio repositorio;
+
+    @Autowired
+    private FolhaProcessadaRepositorio folhaRepositorio;
+
+    public Colaborador salvarColaborador(Colaborador colaborador) {
+<span class="fc" id="L31">        return repositorio.save(colaborador);</span>
+    }
+
+    @Transactional
+    public Colaborador atualizarColaborador(String matricula, Colaborador colaboradorAtualizado) {
+<span class="fc" id="L36">        colaboradorAtualizado.setMatricula(matricula);</span>
+
+<span class="fc" id="L38">        repositorio.findById(matricula).ifPresent(existente -&gt; {</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">            if (!existente.getClass().equals(colaboradorAtualizado.getClass())) {</span>
+<span class="nc" id="L40">                repositorio.deleteById(matricula);</span>
+<span class="nc" id="L41">                repositorio.flush();</span>
+            }
+<span class="fc" id="L43">        });</span>
+
+<span class="fc" id="L45">        return repositorio.save(colaboradorAtualizado);</span>
+    }
+
+    public List&lt;Colaborador&gt; listarColaboradores() {
+<span class="fc" id="L49">        return repositorio.findAll();</span>
+    }
+
+    public void excluirColaborador(String matricula) {
+<span class="fc" id="L53">        repositorio.deleteById(matricula);</span>
+<span class="fc" id="L54">    }</span>
+
+    public List&lt;RelatorioFolhaIndividual&gt; gerarFolhaDePagamento(String periodoReferencia) {
+<span class="fc" id="L57">        List&lt;FolhaProcessada&gt; folhaExistente = folhaRepositorio.findByPeriodoReferencia(periodoReferencia);</span>
+
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (folhaExistente.isEmpty()) {</span>
+<span class="fc" id="L60">            List&lt;Colaborador&gt; colaboradores = repositorio.findAll();</span>
+<span class="fc" id="L61">            List&lt;FolhaProcessada&gt; novosRegistros = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L63" title="All 2 branches covered.">            for (Colaborador c : colaboradores) {</span>
+<span class="fc" id="L64">                FolhaProcessada registro = new FolhaProcessada();</span>
+<span class="fc" id="L65">                registro.setPeriodoReferencia(periodoReferencia);</span>
+<span class="fc" id="L66">                registro.setMatriculaColaborador(c.getMatricula());</span>
+<span class="fc" id="L67">                registro.setNomeColaborador(c.getNome());</span>
+<span class="fc" id="L68">                registro.setTipoColaborador(c.getClass().getSimpleName());</span>
+<span class="fc" id="L69">                registro.setSalarioBase(c.getSalarioBase());</span>
+<span class="fc" id="L70">                registro.setSalarioFinal(c.calcularSalarioFinal());</span>
+<span class="fc" id="L71">                registro.setDataProcessamento(LocalDateTime.now());</span>
+
+<span class="fc bfc" id="L73" title="All 2 branches covered.">                if (c instanceof ColaboradorComissionado comissionado) {</span>
+<span class="fc" id="L74">                    registro.setValorVendas(comissionado.getValorVendas());</span>
+<span class="fc" id="L75">                    registro.setPercentualComissao(comissionado.getPercentualComissao());</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">                } else if (c instanceof ColaboradorProducao producao) {</span>
+<span class="fc" id="L77">                    registro.setQuantidadeProduzida(producao.getQuantidadeProduzida());</span>
+<span class="fc" id="L78">                    registro.setValorPorUnidade(producao.getValorPorUnidade());</span>
+                }
+
+<span class="fc" id="L81">                folhaRepositorio.save(registro);</span>
+<span class="fc" id="L82">                novosRegistros.add(registro);</span>
+<span class="fc" id="L83">            }</span>
+
+<span class="fc" id="L85">            folhaExistente = novosRegistros;</span>
+        }
+
+<span class="fc" id="L88">        return folhaExistente.stream()</span>
+<span class="fc" id="L89">                .map(reg -&gt; new RelatorioFolhaIndividual(</span>
+<span class="fc" id="L90">                        reg.getMatriculaColaborador(),</span>
+<span class="fc" id="L91">                        reg.getNomeColaborador(),</span>
+<span class="fc" id="L92">                        reg.getTipoColaborador(),</span>
+<span class="fc" id="L93">                        reg.getSalarioBase(),</span>
+<span class="fc" id="L94">                        reg.getSalarioFinal()</span>
+                ))
+<span class="fc" id="L96">                .collect(Collectors.toList());</span>
+    }
+
+    public RelatorioResumoFolha emitirResumoDaFolha(String periodoReferencia) {
+<span class="fc" id="L100">        List&lt;FolhaProcessada&gt; folhaExistente = folhaRepositorio.findByPeriodoReferencia(periodoReferencia);</span>
+
+        int totalColaboradores;
+        BigDecimal totalFolha;
+
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        if (!folhaExistente.isEmpty()) {</span>
+<span class="fc" id="L106">            totalColaboradores = folhaExistente.size();</span>
+<span class="fc" id="L107">            totalFolha = folhaExistente.stream()</span>
+<span class="fc" id="L108">                    .map(FolhaProcessada::getSalarioFinal)</span>
+<span class="fc" id="L109">                    .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+        } else {
+<span class="fc" id="L111">            List&lt;Colaborador&gt; colaboradores = repositorio.findAll();</span>
+<span class="fc" id="L112">            totalColaboradores = colaboradores.size();</span>
+<span class="fc" id="L113">            totalFolha = colaboradores.stream()</span>
+<span class="fc" id="L114">                    .map(Colaborador::calcularSalarioFinal)</span>
+<span class="fc" id="L115">                    .reduce(BigDecimal.ZERO, BigDecimal::add);</span>
+        }
+
+<span class="fc" id="L118">        RelatorioResumoFolha resumo = new RelatorioResumoFolha(totalColaboradores, totalFolha);</span>
+<span class="fc" id="L119">        resumo.setPeriodoReferencia(periodoReferencia);</span>
+<span class="fc" id="L120">        return resumo;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

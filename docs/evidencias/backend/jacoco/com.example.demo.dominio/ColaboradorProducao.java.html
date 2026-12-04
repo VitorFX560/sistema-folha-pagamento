@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ColaboradorProducao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.dominio</a> &gt; <span class="el_source">ColaboradorProducao.java</span></div><h1>ColaboradorProducao.java</h1><pre class="source lang-java linenums">package com.example.demo.dominio;
+
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+@Entity
+@DiscriminatorValue(&quot;PRODUCAO&quot;)
+<span class="fc" id="L12">public class ColaboradorProducao extends Colaborador {</span>
+
+<span class="fc" id="L14">    @NotNull(message = &quot;A quantidade produzida é obrigatória.&quot;)</span>
+    @PositiveOrZero(message = &quot;A quantidade produzida não pode ser negativa.&quot;)
+<span class="fc" id="L16">    private Integer quantidadeProduzida = 0;</span>
+
+<span class="fc" id="L18">    @NotNull(message = &quot;O valor por unidade é obrigatório.&quot;)</span>
+    @PositiveOrZero(message = &quot;O valor por unidade não pode ser negativo.&quot;)
+    private BigDecimal valorPorUnidade = BigDecimal.ZERO;
+
+    // GETTERS E SETTERS MANUAIS
+    public Integer getQuantidadeProduzida() {
+<span class="fc" id="L24">        return quantidadeProduzida;</span>
+    }
+
+    public void setQuantidadeProduzida(Integer quantidadeProduzida) {
+<span class="fc" id="L28">        this.quantidadeProduzida = quantidadeProduzida;</span>
+<span class="fc" id="L29">    }</span>
+
+    public BigDecimal getValorPorUnidade() {
+<span class="fc" id="L32">        return valorPorUnidade;</span>
+    }
+
+    public void setValorPorUnidade(BigDecimal valorPorUnidade) {
+<span class="fc" id="L36">        this.valorPorUnidade = valorPorUnidade;</span>
+<span class="fc" id="L37">    }</span>
+
+    @Override
+    public BigDecimal calcularSalarioFinal() {
+<span class="fc" id="L41">        BigDecimal produtividade = BigDecimal.valueOf(quantidadeProduzida).multiply(valorPorUnidade);</span>
+<span class="fc" id="L42">        return getSalarioBase().add(produtividade).setScale(2, RoundingMode.HALF_UP);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

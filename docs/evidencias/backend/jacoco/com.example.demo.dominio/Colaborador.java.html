@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Colaborador.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report"></a> &gt; <a href="index.source.html" class="el_package">com.example.demo.dominio</a> &gt; <span class="el_source">Colaborador.java</span></div><h1>Colaborador.java</h1><pre class="source lang-java linenums">package com.example.demo.dominio;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import java.math.BigDecimal;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = &quot;tipo&quot;)
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = ColaboradorPadrao.class, name = &quot;Padrao&quot;),
+    @JsonSubTypes.Type(value = ColaboradorComissionado.class, name = &quot;Comissionado&quot;),
+    @JsonSubTypes.Type(value = ColaboradorProducao.class, name = &quot;Producao&quot;)
+})
+<span class="fc" id="L19">public abstract class Colaborador {</span>
+
+    @Id
+    @NotBlank(message = &quot;A matrícula é obrigatória.&quot;)
+    @Column(unique = true, nullable = false)
+    private String matricula;
+
+    @NotBlank(message = &quot;O nome é obrigatório.&quot;)
+    @Column(nullable = false)
+    private String nome;
+
+    @NotNull(message = &quot;O salário base é obrigatório.&quot;)
+    @PositiveOrZero(message = &quot;O salário base não pode ser negativo.&quot;)
+    @Column(nullable = false)
+    private BigDecimal salarioBase;
+
+    // GETTERS E SETTERS
+
+    public String getMatricula() {
+<span class="fc" id="L38">        return matricula;</span>
+    }
+
+    public void setMatricula(String matricula) {
+<span class="fc" id="L42">        this.matricula = matricula;</span>
+<span class="fc" id="L43">    }</span>
+
+    public String getNome() {
+<span class="fc" id="L46">        return nome;</span>
+    }
+
+    public void setNome(String nome) {
+<span class="fc" id="L50">        this.nome = nome;</span>
+<span class="fc" id="L51">    }</span>
+
+    public BigDecimal getSalarioBase() {
+<span class="fc" id="L54">        return salarioBase;</span>
+    }
+
+    public void setSalarioBase(BigDecimal salarioBase) {
+<span class="fc" id="L58">        this.salarioBase = salarioBase;</span>
+<span class="fc" id="L59">    }</span>
+
+    // MÉTODO ABSTRATO DE CÁLCULO
+
+    public abstract BigDecimal calcularSalarioFinal();
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
